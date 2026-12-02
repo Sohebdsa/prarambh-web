@@ -1,26 +1,260 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Every hover: and group-hover: style applies only to a precise pointer. Tailwind's default
+ * checks (hover: hover) alone, which some Android phones report, so a tapped card stayed
+ * "hovered". Touch gets :active feedback instead.
+ */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
   }
 }
 
+/*
+ * Palette: Monsoon, RNisarg globe indigo with the Prarambh leaf lime. Every colour on the site
+ * comes from these variables. Flat colour only: no blurred blobs, glows or decorative gradients.
+ *
+ *   paper / paper-2   light page backgrounds
+ *   ink               body text on paper
+ *   obsidian / surface-2  dark bands (hero, impact, cards, contact); also text on highlight
+ *   accent            text-safe accent on paper (>= 4.5:1 on both papers)
+ *   accent-bright     accent on dark bands
+ *   secondary         second accent on paper; white text sits on it
+ *   secondary-light   second accent on dark bands
+ *   highlight         bright fill on dark bands (CTAs, chips) with obsidian text
+ */
+:root {
+  --paper: #f4f3ee;
+  --paper-2: #e7e6dc;
+  --ink: #141a33;
+  --obsidian: #18204a;
+  --surface-2: #232d63;
+  --accent: #36479a;
+  --accent-bright: #9aa6f2;
+  --secondary: #4b6a10;
+  --secondary-light: #c3dd5a;
+  --highlight: #c3dd5a;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-obsidian: var(--obsidian);
+  --color-surface-2: var(--surface-2);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
+  --color-highlight: var(--highlight);
+
+  --font-display: var(--font-bricolage);
+  --font-serif: var(--font-instrument);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-plex-mono);
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.4s ease;
+  /* No grey flash on tap: every control below has its own :active feedback instead. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when a phone rotates to landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* pull-to-refresh stays on: this is a scrolling document, not an app shell. */
+}
+
+/* Fire click on touch-down without waiting to see if it's a double-tap zoom. */
+button,
+a,
+[role="button"],
+[role="option"],
+[role="radio"],
+label {
+  touch-action: manipulation;
+}
+
+/* Long-press on a control shouldn't select its label or pop the link callout; content text stays selectable. */
+button,
+[role="button"],
+[role="option"],
+[role="radio"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iOS zooms into any field under 16px and never zooms back out. */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  font-family: var(--font-jakarta), sans-serif;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--highlight);
+  color: var(--obsidian);
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-bricolage);
+    letter-spacing: -0.035em;
+    line-height: 0.94;
+    font-weight: 700;
+  }
+  .serif-accent {
+    font-family: var(--font-instrument);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .mono-tag {
+    font-family: var(--font-plex-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/*
+ * Gooey preloader (components/ui/Preloader.tsx), layered as in the original effect: the loader is a
+ * fixed cover underneath, and the page sits above it, shown only through clip-path: circle(--gp-r)
+ * centred on the screen. Closed (radius 0) is the CSS default, so the very first paint is already
+ * the loader: no script can run early enough to close it, since Next defers beforeInteractive
+ * scripts until its runtime loads. JS only ever opens it. A <noscript> style opens it without JS,
+ * and a 15s failsafe opens it if the script never arrives.
+ */
+.gp-overlay {
+  --gp-margin: clamp(20px, 2.8vw, 48px);
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--obsidian);
+  color: var(--paper);
+  overflow: hidden;
+}
+[data-intro="seen"] .gp-overlay,
+.gp-overlay.is-done {
+  display: none;
+}
+.gp-page {
+  position: relative;
+  z-index: 2;
+  clip-path: circle(var(--gp-r, 0px) at 50% var(--gp-cy, 50vh));
+  animation: gp-failsafe 0s 15s forwards;
+}
+.gp-overlay {
+  animation: gp-failsafe-cover 0s 15s forwards;
+}
+@keyframes gp-failsafe {
+  to { clip-path: none; }
+}
+@keyframes gp-failsafe-cover {
+  to { visibility: hidden; }
+}
+[data-intro="seen"] .gp-page {
+  clip-path: none;
+  animation: none;
+  z-index: auto;
+}
+.gp-disc {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gp-goo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.gp-blobs {
+  fill: var(--paper);
+}
+.gp-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--gp-mark, 100px);
+  height: var(--gp-mark, 100px);
+  translate: -50% -50%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0;
+}
+.gp-count {
+  position: absolute;
+  left: var(--gp-margin);
+  bottom: calc(var(--gp-margin) + env(safe-area-inset-bottom, 0px) - 0.12em);
+  margin: 0;
+  display: flex;
+  overflow: clip;
+  font-family: var(--font-bricolage);
+  font-size: clamp(72px, 10vw, 176px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.gp-digit {
+  display: block;
+  height: 1em;
+  overflow: clip;
+}
+.gp-strip {
+  display: flex;
+  flex-direction: column;
+}
+.gp-cell {
+  display: block;
+  height: 1em;
+  min-width: 0.56em;
+  text-align: right;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes marquee-rev {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
 }
