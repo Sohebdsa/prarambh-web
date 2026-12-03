@@ -14,9 +14,9 @@ const S3 = "https://rnisarg.s3.us-east-1.amazonaws.com/prarambh/homepage";
 // They are self-hosted, resized to display size, because Wix was too slow for the image optimiser.
 const PARTNERS = "/partners";
 
-// The new Prarambh portal (../prarambh-portal). Set NEXT_PUBLIC_PORTAL_URL per environment;
-// locally the portal runs on port 3001 next to this site on 3000.
-const PORTAL = process.env.NEXT_PUBLIC_PORTAL_URL ?? "http://localhost:3001";
+// The new Prarambh portal (../prarambh-portal), hosted at prarambh-portal.vercel.app.
+// NEXT_PUBLIC_PORTAL_URL overrides it: .env.local sets http://localhost:3001 for local work.
+const PORTAL = (process.env.NEXT_PUBLIC_PORTAL_URL || "https://prarambh-portal.vercel.app").replace(/\/+$/, "");
 
 export const links = {
   register: `${PORTAL}/register`,
