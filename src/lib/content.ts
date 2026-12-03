@@ -14,9 +14,13 @@ const S3 = "https://rnisarg.s3.us-east-1.amazonaws.com/prarambh/homepage";
 // They are self-hosted, resized to display size, because Wix was too slow for the image optimiser.
 const PARTNERS = "/partners";
 
+// The new Prarambh portal (../prarambh-portal). Set NEXT_PUBLIC_PORTAL_URL per environment;
+// locally the portal runs on port 3001 next to this site on 3000.
+const PORTAL = process.env.NEXT_PUBLIC_PORTAL_URL ?? "http://localhost:3001";
+
 export const links = {
-  register: "https://appprarambh.rnisargfoundation.com/schoolregistration",
-  login: "https://appprarambh.rnisargfoundation.com/login",
+  register: `${PORTAL}/register`,
+  login: `${PORTAL}/login`,
   foundation: "https://www.rnisargfoundation.com",
   donate: "https://www.rnisargfoundation.com/donate",
 } as const;
